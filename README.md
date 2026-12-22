@@ -15,6 +15,8 @@ private notes with a rich text editor.
 | Database | MySQL 8 (`mysql2` connection pool) |
 | Logging | Pino (`pino`, `pino-http`, `pino-pretty` in development) |
 | Security | `helmet`, `cors` (only `CLIENT_URL`) |
+| Auth | JWT (`jsonwebtoken`) + `bcrypt` password hashing |
+| Validation | `zod` |
 
 ## Project structure
 
@@ -27,9 +29,11 @@ backend/
     controllers/        read request -> call service -> send response
     services/           business logic
     repositories/       the only place with SQL (parameterized queries)
-    middleware/         http logger, 404 handler, global error handler
+    middleware/         http logger, auth, validation, 404 handler, global error handler
     routes/             Express routers
-    utils/              logger, AppError, asyncHandler
+    validators/         zod request schemas
+    utils/              logger, AppError, asyncHandler, token (JWT)
+    container.js        wires pool -> repositories -> services
     app.js              builds the Express app
     server.js           starts the server
 frontend/               React (Vite) app
@@ -131,6 +135,25 @@ The API runs at `http://localhost:5000/api`. Health check: `GET /api/health`.
   `500 Internal server error` so internal details are never leaked.
 - Unknown routes return `404`. Invalid JSON returns `400`. Duplicate entries return `409`.
 - `server.js` logs `unhandledRejection` and `uncaughtException` before exiting.
+
+## API
+
+Base URL: `http://localhost:5000/api`. Protected routes need the header
+`Authorization: Bearer <token>`.
+
+### Auth
+
+| Method | Route | Auth | Body | Success |
+|---|---|---|---|---|
+| POST | `/auth/signup` | — | `{ name, email, password }` | `201` `{ user, token }` |
+| POST | `/auth/login` | — | `{ email, password }` | `200` `{ user, token }` |
+| POST | `/auth/logout` | ✔ | — | `200` |
+| GET | `/auth/me` | ✔ | — | `200` `{ user }` |
+
+Validation rules: valid email, password at least 6 characters, name required (max 100).
+Errors: `400` validation, `401` wrong credentials or missing/invalid token, `409` email
+already registered. `password_hash` is never returned. JWTs are stateless, so logout is
+logged on the server and the client deletes its token.
 
 ## API response format
 
