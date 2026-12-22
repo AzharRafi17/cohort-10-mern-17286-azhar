@@ -22,8 +22,7 @@ export default function NotesList({ notes, loading, loadError, onRetry, onDelete
   if (notes.length === 0) {
     return (
       <div className="state-box">
-        <h2>No notes yet</h2>
-        <p className="muted">Create your first note to get started.</p>
+        <p className="empty-text">No notes yet. Create your first note.</p>
         <Link to="/notes/new" className="btn btn-primary">
           + New Note
         </Link>
