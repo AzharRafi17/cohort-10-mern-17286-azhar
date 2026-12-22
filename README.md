@@ -17,6 +17,7 @@ private notes with a rich text editor.
 | Security | `helmet`, `cors` (only `CLIENT_URL`) |
 | Auth | JWT (`jsonwebtoken`) + `bcrypt` password hashing |
 | Validation | `zod` |
+| HTML sanitizing | `sanitize-html` |
 
 ## Project structure
 
@@ -44,7 +45,7 @@ Request flow: **Routes â†’ Controllers â†’ Services â†’ Repositories â†’ MySQL**
 ## Setup
 
 ### Requirements
-- Node.js 18+ (developed on Node 22)
+- Node.js 22.12 or newer (required by `sanitize-html` 2.19, the release with the latest security fixes)
 - MySQL 8 (local install or Docker)
 
 ### 1. Start MySQL with Docker (optional)
@@ -154,6 +155,23 @@ Validation rules: valid email, password at least 6 characters, name required (ma
 Errors: `400` validation, `401` wrong credentials or missing/invalid token, `409` email
 already registered. `password_hash` is never returned. JWTs are stateless, so logout is
 logged on the server and the client deletes its token.
+
+### Notes (all routes need auth)
+
+| Method | Route | Body | Success |
+|---|---|---|---|
+| GET | `/notes` | — | `200` `{ notes }` (newest first) |
+| GET | `/notes/:id` | — | `200` `{ note }` |
+| POST | `/notes` | `{ title, content }` | `201` `{ note }` |
+| PUT | `/notes/:id` | `{ title, content }` | `200` `{ note }` |
+| DELETE | `/notes/:id` | — | `200` |
+
+- Every query filters by **both** the note id and the logged-in user's id, so a note that
+  belongs to another user returns `404 Note not found`.
+- `title` is required (max 200 characters). `content` is HTML from the rich text editor and is
+  cleaned with `sanitize-html` before saving (scripts, event handlers and `javascript:` links
+  are removed).
+- An id that is not a positive number returns `400 Invalid note id`.
 
 ## API response format
 
