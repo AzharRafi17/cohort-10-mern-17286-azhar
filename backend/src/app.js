@@ -7,8 +7,12 @@ const httpLogger = require('./middleware/httpLogger');
 const createApiRouter = require('./routes');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
+const buildServices = require('./container');
 
-function createApp() {
+/**
+ * @param {ReturnType<typeof buildServices>} [services] - real services by default; tests pass stubs.
+ */
+function createApp(services = buildServices()) {
   const app = express();
 
   app.use(httpLogger); // first, so even rejected requests are logged
@@ -16,7 +20,7 @@ function createApp() {
   app.use(cors({ origin: config.clientUrl })); // only our frontend may call the API
   app.use(express.json({ limit: '1mb' }));
 
-  app.use('/api', createApiRouter());
+  app.use('/api', createApiRouter(services));
 
   // These two must stay last: unknown routes -> 404, then the global error handler.
   app.use(notFound);
