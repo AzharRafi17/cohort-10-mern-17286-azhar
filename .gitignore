@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Environment files (secrets) - only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Test coverage and build output
+coverage/
+.nyc_output/
+dist/
+build/
+.scannerwork/
+
+# Logs
+logs/
+*.log
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
