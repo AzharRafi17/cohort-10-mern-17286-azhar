@@ -39,6 +39,7 @@ export default function Signup() {
           onChange={handleChange}
           error={errors.name}
           autoComplete="name"
+          placeholder="Your full name"
         />
         <FormField
           id="email"
@@ -48,15 +49,17 @@ export default function Signup() {
           onChange={handleChange}
           error={errors.email}
           autoComplete="email"
+          placeholder="you@example.com"
         />
         <FormField
           id="password"
-          label={`Password (min ${MIN_PASSWORD_LENGTH} characters)`}
+          label="Password"
           type="password"
           value={values.password}
           onChange={handleChange}
           error={errors.password}
           autoComplete="new-password"
+          placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
         />
         <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
           {submitting ? 'Creating account...' : 'Sign up'}

@@ -45,6 +45,7 @@ export default function Login() {
           onChange={handleChange}
           error={errors.email}
           autoComplete="email"
+          placeholder="you@example.com"
         />
         <FormField
           id="password"
@@ -54,6 +55,7 @@ export default function Login() {
           onChange={handleChange}
           error={errors.password}
           autoComplete="current-password"
+          placeholder="Your password"
         />
         <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
           {submitting ? 'Logging in...' : 'Log in'}
