@@ -1,0 +1,29 @@
+{
+  "name": "notes-app-backend",
+  "version": "1.0.0",
+  "description": "Notes App REST API (Express + MySQL)",
+  "main": "src/server.js",
+  "private": true,
+  "author": "Azhar Rafi",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:init": "node scripts/dbInit.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "mysql2": "^3.27.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0"
+  },
+  "devDependencies": {
+    "pino-pretty": "^13.2.0"
+  }
+}
