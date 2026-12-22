@@ -12,7 +12,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "db:init": "node scripts/dbInit.js"
+    "db:init": "node scripts/dbInit.js",
+    "db:seed": "node scripts/seed.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
