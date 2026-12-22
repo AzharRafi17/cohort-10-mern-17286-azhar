@@ -160,11 +160,11 @@ logged on the server and the client deletes its token.
 
 | Method | Route | Body | Success |
 |---|---|---|---|
-| GET | `/notes` | — | `200` `{ notes }` (newest first) |
-| GET | `/notes/:id` | — | `200` `{ note }` |
+| GET | `/notes` | â€” | `200` `{ notes }` (newest first) |
+| GET | `/notes/:id` | â€” | `200` `{ note }` |
 | POST | `/notes` | `{ title, content }` | `201` `{ note }` |
 | PUT | `/notes/:id` | `{ title, content }` | `200` `{ note }` |
-| DELETE | `/notes/:id` | — | `200` |
+| DELETE | `/notes/:id` | â€” | `200` |
 
 - Every query filters by **both** the note id and the logged-in user's id, so a note that
   belongs to another user returns `404 Note not found`.
