@@ -1,16 +1,18 @@
-/* Global styles for the Notes App: simple, clean and responsive. */
+/* Global styles for the Notes App: light, calm and responsive. */
 :root {
-  --color-bg: #f5f6fa;
-  --color-surface: #ffffff;
-  --color-text: #1f2430;
-  --color-muted: #6b7280;
-  --color-border: #e2e5ec;
-  --color-primary: #4f46e5;
-  --color-primary-dark: #4338ca;
-  --color-danger: #dc2626;
-  --color-danger-bg: #fef2f2;
-  --radius: 10px;
-  --shadow: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --color-bg: #f7f7f4; /* soft off-white page */
+  --color-surface: #ffffff; /* cards */
+  --color-text: #2b2f36; /* dark gray, easy to read */
+  --color-muted: #646b75;
+  --color-border: #e4e6ea;
+  --color-primary: #33708f; /* the one calm accent: muted teal-blue */
+  --color-primary-dark: #285a74;
+  --color-primary-soft: #eef4f7;
+  --color-danger: #b42318;
+  --color-danger-bg: #fdf3f2;
+  --radius: 8px;
+  --shadow: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --focus-ring: 0 0 0 3px rgba(51, 112, 143, 0.25);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--color-text);
   background: var(--color-bg);
@@ -37,6 +39,12 @@ a {
   color: var(--color-primary);
 }
 
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .muted {
   color: var(--color-muted);
   margin: 0;
@@ -56,12 +64,12 @@ a {
   gap: 0.4rem;
   padding: 0.6rem 1.1rem;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  transition: background 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn:disabled {
@@ -79,18 +87,19 @@ a {
 }
 
 .btn-secondary {
-  background: var(--color-surface);
+  background: transparent;
   border-color: var(--color-border);
-  color: var(--color-text);
+  color: var(--color-muted);
 }
 
 .btn-secondary:hover:not(:disabled) {
   background: var(--color-bg);
+  color: var(--color-text);
 }
 
 .btn-danger {
-  background: var(--color-surface);
-  border-color: #fecaca;
+  background: transparent;
+  border-color: #f2c9c5;
   color: var(--color-danger);
 }
 
@@ -117,17 +126,52 @@ a {
 }
 
 .form-field input {
+  width: 100%;
   padding: 0.65rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border: 1px solid #d6d9de;
+  border-radius: var(--radius);
   font: inherit;
+  color: var(--color-text);
   background: var(--color-surface);
 }
 
+.form-field input::placeholder {
+  color: #9aa1aa;
+}
+
 .form-field input:focus {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 1px;
+  outline: none;
   border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+
+/* Password input with a Show/Hide button inside it */
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap input {
+  padding-right: 4.5rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.4rem;
+  transform: translateY(-50%);
+  padding: 0.25rem 0.6rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  background: var(--color-primary-soft);
 }
 
 .form-field input[aria-invalid='true'] {
@@ -141,7 +185,7 @@ a {
 }
 
 .alert {
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 0.7rem 0.9rem;
   margin-bottom: 1rem;
 }
@@ -170,6 +214,7 @@ a {
   width: 100%;
   max-width: 420px;
   background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 2rem;
@@ -187,8 +232,8 @@ a {
 
 .brand {
   color: var(--color-primary);
-  font-size: 1.25rem;
-  font-weight: 800;
+  font-size: 1.2rem;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -207,6 +252,21 @@ a {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+}
+
+.header-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+
+.header-name {
+  font-weight: 600;
+}
+
+.header-email {
+  font-size: 0.8rem;
 }
 
 /* Loading spinner */
@@ -244,6 +304,7 @@ a {
   align-items: center;
   gap: 1rem;
   background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 1.25rem;
@@ -303,6 +364,10 @@ a {
   text-decoration: none;
 }
 
+.note-card:hover {
+  border-color: #c9d6de;
+}
+
 .note-card-body:hover .note-title {
   color: var(--color-primary);
 }
@@ -310,6 +375,10 @@ a {
 .note-title {
   font-size: 1.05rem;
   overflow-wrap: anywhere;
+}
+
+.note-card-footer time {
+  font-size: 0.8rem;
 }
 
 .note-preview {
@@ -352,6 +421,11 @@ a {
   margin-bottom: 1rem;
 }
 
+.empty-text {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+}
+
 /* Note editor */
 .editor-page {
   max-width: 860px;
@@ -359,6 +433,7 @@ a {
 
 .editor-form {
   background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 1.5rem;
@@ -381,12 +456,18 @@ a {
 
 .editor-form .ql-container {
   border-radius: 0 0 8px 8px;
-  min-height: 280px;
+  min-height: 340px;
 }
 
 .editor-form .ql-editor {
-  min-height: 280px;
+  min-height: 340px;
   font-size: 1rem;
+  line-height: 1.6;
+}
+
+.editor-form .ql-editor.ql-blank::before {
+  color: #9aa1aa;
+  font-style: normal;
 }
 
 .editor-actions {
@@ -409,7 +490,11 @@ a {
     padding: 1.5rem;
   }
 
-  .header-user .muted {
+  .header-email {
     display: none;
+  }
+
+  .editor-actions .btn {
+    flex: 1;
   }
 }
