@@ -19,6 +19,7 @@ private notes with a rich text editor.
 | Validation | `zod` |
 | HTML sanitizing | `sanitize-html` |
 | Frontend | React 19 + Vite, React Router, Axios, `prop-types` |
+| Rich text | `react-quill-new` (Quill 2) |
 
 ## Project structure
 
@@ -26,6 +27,7 @@ private notes with a rich text editor.
 backend/
   sql/schema.sql        database tables
   scripts/dbInit.js     applies schema.sql (npm run db:init)
+  scripts/seed.js       demo user + sample notes (npm run db:seed)
   src/
     config/             env.js (reads .env), db.js (MySQL pool)
     controllers/        read request -> call service -> send response
@@ -40,12 +42,13 @@ backend/
     server.js           starts the server
 frontend/
   src/
-    api/                Axios client (token + 401 interceptors), auth API calls
+    api/                Axios client (token + 401 interceptors), auth and notes API calls
     context/            AuthContext, AuthProvider, useAuth hook
-    components/         ProtectedRoute, GuestRoute, Header, FormField, Alert, Spinner
+    components/         ProtectedRoute, GuestRoute, Header, ProfileCard, NotesList,
+                        NoteCard, FormField, Alert, Spinner
     hooks/              useForm (shared by Log In and Sign Up)
-    pages/              Login, Signup, Dashboard
-    utils/              client-side form validation
+    pages/              Login, Signup, Dashboard, NoteEditor
+    utils/              form validation, note preview and date helpers
     App.jsx             routes
     main.jsx            entry point
 ```
@@ -89,6 +92,8 @@ cp .env.example .env   # then edit .env
 | `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | `true` only for a local MySQL 8 without SSL | `false` |
 | `JWT_SECRET` | Long random secret for signing tokens | — |
 | `JWT_EXPIRES_IN` | Token lifetime | `1d` |
+| `DEMO_USER_EMAIL` | Email of the demo account created by the seed | `demo@notesapp.local` |
+| `DEMO_USER_PASSWORD` | Password of the demo account (min 6 characters) | — |
 
 `.env` is git-ignored. Never commit real secrets; only `.env.example` is committed.
 
@@ -99,6 +104,17 @@ cd backend
 npm install
 npm run db:init
 ```
+
+### 4. Seed demo data (optional)
+
+```bash
+cd backend
+npm run db:seed
+```
+
+Creates one demo user (`DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` from `.env`) with 5 sample
+notes. It uses the real services, so the password is hashed and note HTML is sanitized.
+Running it again does not create duplicates.
 
 ## Database schema
 
@@ -158,6 +174,18 @@ How auth works in the frontend:
   answers `401` to a request that sent a token, the user is logged out.
 - `ProtectedRoute` sends logged-out users to `/login`; `GuestRoute` sends logged-in users
   away from `/login` and `/signup` to the dashboard.
+
+Screens:
+
+| Route | Screen |
+|---|---|
+| `/signup`, `/login` | Sign Up / Log In forms with validation and API error messages |
+| `/` | Dashboard: profile (name, email), "New Note", notes with title, preview and last updated date; loading, empty and error states; delete with confirmation |
+| `/notes/new`, `/notes/:id/edit` | Note Editor: title + rich text editor (`react-quill-new`), Save and Cancel |
+
+Note HTML is shown safely: previews are plain text extracted with `DOMParser` (no HTML is
+injected into the page), the editor loads content through Quill, and the backend sanitizes
+all HTML before saving. The editor page is lazy-loaded so the first page load stays small.
 
 ## Logging and error handling
 
