@@ -22,14 +22,16 @@ export default function AuthProvider({ children }) {
   }, [clearSession]);
 
   // Restore the session after a page refresh.
+  // A bad/expired token gets a 401, and the interceptor clears it. Other failures
+  // (e.g. server offline) keep the token so a later refresh can log the user back in.
   useEffect(() => {
     if (!tokenStorage.get()) return;
     authApi
       .getMe()
       .then(setUser)
-      .catch(clearSession)
+      .catch(() => setUser(null))
       .finally(() => setLoading(false));
-  }, [clearSession]);
+  }, []);
 
   const saveSession = useCallback(({ user: newUser, token }) => {
     tokenStorage.set(token);
