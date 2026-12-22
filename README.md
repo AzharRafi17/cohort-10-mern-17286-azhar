@@ -1,2 +1,140 @@
 # cohort-10-mern-17286-azhar
-Cohort 10 — MERN (NodeJS+ReactJS) assignment for Azhar Rafi
+
+Cohort 10 — MERN (NodeJS + ReactJS) assignment: **Notes App**
+
+**Author:** Azhar Rafi
+
+A full-stack web app where users sign up, log in, and create, edit and delete their own
+private notes with a rich text editor.
+
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Backend | Node.js + Express (JavaScript, CommonJS) |
+| Database | MySQL 8 (`mysql2` connection pool) |
+| Logging | Pino (`pino`, `pino-http`, `pino-pretty` in development) |
+| Security | `helmet`, `cors` (only `CLIENT_URL`) |
+
+## Project structure
+
+```
+backend/
+  sql/schema.sql        database tables
+  scripts/dbInit.js     applies schema.sql (npm run db:init)
+  src/
+    config/             env.js (reads .env), db.js (MySQL pool)
+    controllers/        read request -> call service -> send response
+    services/           business logic
+    repositories/       the only place with SQL (parameterized queries)
+    middleware/         http logger, 404 handler, global error handler
+    routes/             Express routers
+    utils/              logger, AppError, asyncHandler
+    app.js              builds the Express app
+    server.js           starts the server
+frontend/               React (Vite) app
+```
+
+Request flow: **Routes → Controllers → Services → Repositories → MySQL**
+
+## Setup
+
+### Requirements
+- Node.js 18+ (developed on Node 22)
+- MySQL 8 (local install or Docker)
+
+### 1. Start MySQL with Docker (optional)
+
+```bash
+docker run -d --name notes-mysql -p 3306:3306 \
+  -v notes-mysql-data:/var/lib/mysql --restart unless-stopped \
+  -e MYSQL_ROOT_PASSWORD=<root-password> \
+  -e MYSQL_DATABASE=notes_app \
+  -e MYSQL_USER=notes_user \
+  -e MYSQL_PASSWORD=<app-password> \
+  mysql:8.0
+```
+
+### 2. Configure environment variables
+
+```bash
+cd backend
+cp .env.example .env   # then edit .env
+```
+
+| Variable | Description | Example |
+|---|---|---|
+| `PORT` | API port | `5000` |
+| `NODE_ENV` | `development`, `production` or `test` | `development` |
+| `LOG_LEVEL` | Pino log level | `info` |
+| `CLIENT_URL` | Frontend URL allowed by CORS | `http://localhost:5173` |
+| `DB_HOST` / `DB_PORT` | MySQL host and port | `localhost` / `3306` |
+| `DB_USER` / `DB_PASSWORD` | MySQL credentials | — |
+| `DB_NAME` | Database name | `notes_app` |
+| `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | `true` only for a local MySQL 8 without SSL | `false` |
+| `JWT_SECRET` | Long random secret for signing tokens | — |
+| `JWT_EXPIRES_IN` | Token lifetime | `1d` |
+
+`.env` is git-ignored. Never commit real secrets; only `.env.example` is committed.
+
+### 3. Install and create the tables
+
+```bash
+cd backend
+npm install
+npm run db:init
+```
+
+## Database schema
+
+`backend/sql/schema.sql`
+
+**users**
+
+| Column | Type |
+|---|---|
+| id | INT AUTO_INCREMENT PRIMARY KEY |
+| name | VARCHAR(100) NOT NULL |
+| email | VARCHAR(150) NOT NULL UNIQUE |
+| password_hash | VARCHAR(255) NOT NULL |
+| created_at | TIMESTAMP DEFAULT CURRENT_TIMESTAMP |
+
+**notes**
+
+| Column | Type |
+|---|---|
+| id | INT AUTO_INCREMENT PRIMARY KEY |
+| user_id | INT NOT NULL, FOREIGN KEY → users(id) ON DELETE CASCADE, indexed |
+| title | VARCHAR(200) NOT NULL |
+| content | LONGTEXT |
+| created_at | TIMESTAMP DEFAULT CURRENT_TIMESTAMP |
+| updated_at | TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP |
+
+## Running the backend
+
+```bash
+cd backend
+npm run dev     # development, restarts on file changes (node --watch)
+npm start       # normal start
+```
+
+The API runs at `http://localhost:5000/api`. Health check: `GET /api/health`.
+
+## Logging and error handling
+
+- `src/utils/logger.js` is the single Pino logger. Passwords, the `Authorization` header and
+  cookies are redacted.
+- `pino-http` logs every request and response (method, URL, status code, response time).
+- `AppError` (`message`, `statusCode`, `isOperational`) is used for expected errors.
+- One global error middleware (registered last) logs every error with its stack trace and
+  returns `{ "success": false, "message": "..." }`. Unexpected errors return a generic
+  `500 Internal server error` so internal details are never leaked.
+- Unknown routes return `404`. Invalid JSON returns `400`. Duplicate entries return `409`.
+- `server.js` logs `unhandledRejection` and `uncaughtException` before exiting.
+
+## API response format
+
+```json
+{ "success": true, "data": { } }
+{ "success": false, "message": "Error description" }
+```
