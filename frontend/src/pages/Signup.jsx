@@ -1,4 +1,4 @@
-// Sign Up page. On success the user is logged in and sent to the dashboard.
+// Sign Up page. On success the user is sent to the login page with a success message.
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
 import FormField from '../components/FormField';
@@ -16,7 +16,7 @@ export default function Signup() {
     validateSignup,
     async (details) => {
       await signup(details);
-      navigate('/', { replace: true });
+      navigate('/login', { state: { successMessage: 'Account created. Please log in.' } });
     },
   );
 

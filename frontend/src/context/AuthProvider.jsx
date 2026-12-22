@@ -1,4 +1,5 @@
 // Holds the logged-in user for the whole app and exposes signup / login / logout.
+// Signup only creates the account: the user then logs in on the login page.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import AuthContext from './AuthContext';
@@ -22,14 +23,17 @@ export default function AuthProvider({ children }) {
   }, [clearSession]);
 
   // Restore the session after a page refresh.
-  // A bad/expired token gets a 401, and the interceptor clears it. Other failures
-  // (e.g. server offline) keep the token so a later refresh can log the user back in.
+  // If the server rejects the token (expired, or the user no longer exists) it is removed.
+  // If the server cannot be reached, the token is kept so a later refresh can log back in.
   useEffect(() => {
     if (!tokenStorage.get()) return;
     authApi
       .getMe()
       .then(setUser)
-      .catch(() => setUser(null))
+      .catch((error) => {
+        if (error.response) tokenStorage.clear();
+        setUser(null);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -40,7 +44,10 @@ export default function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => saveSession(await authApi.login(credentials)), [saveSession]);
 
-  const signup = useCallback(async (details) => saveSession(await authApi.signup(details)), [saveSession]);
+  // The signup response also contains a token, but it is ignored on purpose: no auto-login.
+  const signup = useCallback(async (details) => {
+    await authApi.signup(details);
+  }, []);
 
   const logout = useCallback(async () => {
     try {

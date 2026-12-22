@@ -12,6 +12,7 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from || '/';
+  const successMessage = location.state?.successMessage || ''; // set by the Sign Up page
 
   const { values, errors, apiError, submitting, handleChange, handleSubmit } = useForm(
     { email: '', password: '' },
@@ -33,6 +34,8 @@ export default function Login() {
       }
     >
       <form onSubmit={handleSubmit} noValidate>
+        {/* Hide the success note once a login attempt fails, so only one message shows. */}
+        <Alert message={apiError ? '' : successMessage} type="success" />
         <Alert message={apiError} />
         <FormField
           id="email"
