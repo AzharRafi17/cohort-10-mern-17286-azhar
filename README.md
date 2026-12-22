@@ -18,6 +18,7 @@ private notes with a rich text editor.
 | Auth | JWT (`jsonwebtoken`) + `bcrypt` password hashing |
 | Validation | `zod` |
 | HTML sanitizing | `sanitize-html` |
+| Frontend | React 19 + Vite, React Router, Axios, `prop-types` |
 
 ## Project structure
 
@@ -37,7 +38,16 @@ backend/
     container.js        wires pool -> repositories -> services
     app.js              builds the Express app
     server.js           starts the server
-frontend/               React (Vite) app
+frontend/
+  src/
+    api/                Axios client (token + 401 interceptors), auth API calls
+    context/            AuthContext, AuthProvider, useAuth hook
+    components/         ProtectedRoute, GuestRoute, Header, FormField, Alert, Spinner
+    hooks/              useForm (shared by Log In and Sign Up)
+    pages/              Login, Signup, Dashboard
+    utils/              client-side form validation
+    App.jsx             routes
+    main.jsx            entry point
 ```
 
 Request flow: **Routes → Controllers → Services → Repositories → MySQL**
@@ -124,6 +134,30 @@ npm start       # normal start
 ```
 
 The API runs at `http://localhost:5000/api`. Health check: `GET /api/health`.
+
+## Running the frontend
+
+```bash
+cd frontend
+npm install
+cp .env.example .env   # optional: only needed to change the API URL
+npm run dev            # http://localhost:5173
+```
+
+| Variable | Description | Default |
+|---|---|---|
+| `VITE_API_URL` | Backend API base URL | `http://localhost:5000/api` |
+
+The frontend must run on the URL set as `CLIENT_URL` in `backend/.env` (CORS).
+Other scripts: `npm run build` (production build), `npm run lint` (oxlint).
+
+How auth works in the frontend:
+- `AuthProvider` keeps the logged-in user; the JWT is stored in `localStorage` and the
+  session is restored on refresh with `GET /api/auth/me`.
+- The Axios instance adds `Authorization: Bearer <token>` to every request. If the server
+  answers `401` to a request that sent a token, the user is logged out.
+- `ProtectedRoute` sends logged-out users to `/login`; `GuestRoute` sends logged-in users
+  away from `/login` and `/signup` to the dashboard.
 
 ## Logging and error handling
 
