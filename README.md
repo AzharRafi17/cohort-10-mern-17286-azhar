@@ -168,8 +168,12 @@ The frontend must run on the URL set as `CLIENT_URL` in `backend/.env` (CORS).
 Other scripts: `npm run build` (production build), `npm run lint` (oxlint).
 
 How auth works in the frontend:
+- Signing up does not log the user in: after a successful signup the app opens the Log In
+  page with the message "Account created. Please log in." (passed through router state),
+  and the user logs in with their email and password.
 - `AuthProvider` keeps the logged-in user; the JWT is stored in `localStorage` and the
-  session is restored on refresh with `GET /api/auth/me`.
+  session is restored on refresh with `GET /api/auth/me`. A token the server rejects is
+  removed; if the server is offline the token is kept for the next refresh.
 - The Axios instance adds `Authorization: Bearer <token>` to every request. If the server
   answers `401` to a request that sent a token, the user is logged out.
 - `ProtectedRoute` sends logged-out users to `/login`; `GuestRoute` sends logged-in users
